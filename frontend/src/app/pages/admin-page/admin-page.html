@@ -1,0 +1,82 @@
+<header class="admin-header">
+  <p class="eyebrow">Flash Sale — {{ saleId }}</p>
+  <h1>Sale operations</h1>
+  <p class="subtitle">
+    Live Redis inventory, persisted orders, and raw HTTP outcomes for this sale.
+  </p>
+</header>
+
+<section class="panel inspector ledger-panel">
+  <h2>Redis stock inspector</h2>
+  @if (stock() === null) {
+    <p class="hint">Key <code>flashsale:{{ saleId }}:product:{{ productId }}:stock</code> is not seeded.</p>
+  } @else {
+    <p class="stock-line">
+      <code>flashsale:{{ saleId }}:product:{{ productId }}:stock</code> =
+      <strong [class.sold-out]="stock() === 0">{{ stock() }}</strong>
+    </p>
+  }
+</section>
+
+<section class="panel orders-panel ledger-panel">
+  <h2>Recent persisted orders</h2>
+  <p class="hint">
+    Orders the Kafka consumer has written to PostgreSQL — {{ seededOrders() }} persisted for this sale.
+  </p>
+  @if (loadError(); as error) {
+    <p class="error" role="alert">{{ error }}</p>
+  }
+  @if (recentOrders().length === 0) {
+    <p class="hint">No persisted orders yet.</p>
+  } @else {
+    <div class="table-wrap" role="region" aria-label="Recent persisted orders table" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th>Tracking ID</th>
+            <th>User</th>
+            <th class="qty-cell">Qty</th>
+            <th>Status</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of recentOrders(); track order.trackingId) {
+            <tr>
+              <td><code>{{ order.trackingId }}</code></td>
+              <td>{{ order.userId }}</td>
+              <td class="qty-cell">{{ order.quantity }}</td>
+              <td>
+                <span class="status-tag" [attr.data-status]="order.status">{{ order.status }}</span>
+              </td>
+              <td class="created-cell">{{ formatCreatedAt(order.createdAt) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<section class="panel log-panel ledger-panel">
+  <h2>Order response log</h2>
+  <p class="hint">Raw HTTP outcomes of every order attempt made in this session (newest first).</p>
+  @if (responseLog().length === 0) {
+    <p class="hint">No order attempts yet — place an order on the sale page.</p>
+  } @else {
+    <ul class="log">
+      @for (entry of responseLog(); track entry.timestamp + entry.idempotencyKey) {
+        <li>
+          <span class="status" [class.ok]="entry.httpStatus === 202" [class.bad]="entry.httpStatus !== 202">
+            {{ entry.httpStatus }}
+          </span>
+          <span class="time">{{ entry.timestamp.slice(11, 23) }}</span>
+          @if (entry.trackingId) {
+            <code>{{ entry.trackingId }}</code>
+          }
+          <span class="msg">{{ entry.message }}</span>
+        </li>
+      }
+    </ul>
+  }
+</section>

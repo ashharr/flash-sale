@@ -1,0 +1,103 @@
+<section class="sale-shell">
+  <header class="sale-header">
+    <p class="eyebrow"><span class="tick" aria-hidden="true"></span>Flash Sale — {{ saleId }}</p>
+    <h1>High-Concurrency, Low-Latency Enterprise Compute</h1>
+    <p class="subtitle">
+      High-throughput flash sale demo backed by Redis atomic inventory and a Kafka order pipeline.
+    </p>
+  </header>
+
+  <section class="status-band" aria-label="Live sale status">
+    <div class="status-cell stock-cell">
+      <span class="instrument-label stock-label">
+        Live Redis stock
+        <span
+          class="led"
+          [class.muted]="stockError() !== null || soldOut() || notSeeded()"
+          aria-hidden="true"
+        ></span>
+      </span>
+      @switch (stockError()) {
+        @case (null) {
+          @if (notSeeded()) {
+            <span class="stock not-seeded">Not seeded</span>
+            <p class="hint">
+              Seed Redis key
+              <code>flashsale:{{ saleId }}:product:{{ productId }}:stock</code> to open the sale.
+            </p>
+          } @else {
+            <span class="stock" [class.sold-out]="soldOut()">{{ stock() }}</span>
+            @if (soldOut()) {
+              <p class="hint sold-out-hint">Sold out.</p>
+            }
+          }
+        }
+        @default {
+          <span class="stock not-seeded">—</span>
+          <p class="hint">{{ stockError() }}</p>
+        }
+      }
+    </div>
+
+    <div class="status-cell countdown" role="timer">
+      <span class="instrument-label">Ends in</span>
+      <span class="time">{{ timeLeft() }}</span>
+    </div>
+  </section>
+
+  <div class="workbench">
+    <form [formGroup]="form" (ngSubmit)="buy()" class="order-form ledger-panel" aria-label="Place an order">
+      <div class="fields">
+        <label class="field">
+          <span class="field-label">User ID</span>
+          <input type="text" class="input-control" formControlName="userId" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span class="field-label">Quantity</span>
+          <input
+            type="number"
+            class="input-control"
+            formControlName="quantity"
+            min="1"
+            step="1"
+            inputmode="numeric"
+          />
+        </label>
+      </div>
+      <button type="submit" class="btn-primary" [disabled]="buyDisabled()">
+        @if (isSubmitting()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Placing order…
+        } @else if (soldOut()) {
+          Sold out
+        } @else {
+          Buy Now
+        }
+      </button>
+    </form>
+
+    <section class="tracker ledger-panel">
+      <h2>Your orders</h2>
+      @if (orders().length === 0) {
+        <div class="empty-state">
+          <p class="empty">No orders yet — hit Buy Now to start.</p>
+        </div>
+      }
+      <ul>
+        @for (order of orders(); track order.idempotencyKey) {
+          <li>
+            <span class="chip" [class]="'chip ' + lifecycleClass(order.lifecycle)">{{ order.lifecycle }}</span>
+            <span class="order-meta">
+              @if (order.trackingId) {
+                <code>{{ order.trackingId }}</code>
+              }
+              <span class="qty">×{{ order.quantity }}</span>
+              <span class="placed-at">{{ order.placedAt }}</span>
+            </span>
+            <p class="order-message">{{ order.message }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+</section>
