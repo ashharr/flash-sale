@@ -1,0 +1,124 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    max-width: 1200px;
+    height: 64px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 4vw, 40px);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .brand-mark {
+    display: block;
+    flex: none;
+    width: 22px;
+    height: 22px;
+  }
+
+  nav {
+    display: flex;
+    align-items: stretch;
+    align-self: stretch;
+    gap: var(--space-1);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    transition:
+      color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease;
+
+    &:hover {
+      color: var(--ink);
+    }
+
+    &.active {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+      font-weight: 600;
+    }
+  }
+
+  @media (max-width: 600px) {
+    &__inner {
+      height: 56px;
+      gap: var(--space-2);
+    }
+
+    .brand {
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-mark {
+      width: 18px;
+      height: 18px;
+    }
+
+    a {
+      padding: 0 10px;
+      font-size: 12px;
+    }
+  }
+}
+
+main {
+  display: block;
+}

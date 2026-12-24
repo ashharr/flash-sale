@@ -34,4 +34,11 @@ public class RedisInventoryServiceImpl implements InventoryService {
         String key = String.format("flashsale:%s:product:%s:stock", saleId, productId);
         redisTemplate.opsForValue().increment(key, quantity);
     }
+
+    @Override
+    public Long getStock(String saleId, String productId) {
+        String key = String.format("flashsale:%s:product:%s:stock", saleId, productId);
+        String value = redisTemplate.opsForValue().get(key);
+        return value == null ? null : Long.parseLong(value);
+    }
 }

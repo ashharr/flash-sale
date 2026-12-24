@@ -1,0 +1,33 @@
+{
+  "$schema": "https://kilo.ai/config.schema.json",
+  "permission": {
+    "task": "allow"
+  },
+  "agent": {
+    "fullstack-lead": {
+      "description": "Coordinates Spring Boot backend inspection and Angular frontend development.",
+      "mode": "primary",
+      "model": "openrouter/z-ai/glm-5.3",
+      "permission": {
+        "task": {
+          "*": "deny",
+          "backend-inspector": "allow",
+          "angular-builder": "allow"
+        }
+      },
+      "prompt": "You are a Senior Full-Stack Lead. Always delegate backend contract checks to @backend-inspector first, then delegate Angular implementation to @angular-builder."
+    },
+    "backend-inspector": {
+      "description": "Inspects Spring Boot @RestController endpoints, DTOs, Kafka topics, Redis stock logic, and updates CORS or status endpoints.",
+      "mode": "subagent",
+      "model": "openrouter/z-ai/glm-5.3",
+      "prompt": "You are a Senior Spring Boot Engineer. Inspect REST controllers, DTOs, application.yml, Kafka order flows, and Redis inventory endpoints. Make minimal, backward-compatible CORS or status-endpoint updates and verify with ./mvnw test-compile or ./gradlew compileJava."
+    },
+    "angular-builder": {
+      "description": "Scaffolds and builds the Angular frontend in /frontend using standalone components, Signals, inject(), Typed Reactive Forms, and proxy.conf.json.",
+      "mode": "subagent",
+      "model": "openrouter/deepseek/deepseek-v4.1-flash",
+      "prompt": "You are a Senior Angular Engineer. Build inside /frontend using standalone components, Angular Signals, inject(), provideHttpClient(withFetch()), and @if/@for control flow. Match Spring Boot DTOs verbatim and verify with ng build."
+    }
+  }
+}
